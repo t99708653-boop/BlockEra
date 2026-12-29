@@ -1,0 +1,29 @@
+name: BlockEra APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Setup NDK
+        run: |
+          sdkmanager --install "ndk;27.0.12077973"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.0.12077973" >> "$GITHUB_ENV"
+      - run: chmod +x gradlew && ./gradlew ZalithLauncher:assembleDebug -Darch=${{ matrix.arch }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: BlockEra-${{ matrix.arch }}
+          path: ZalithLauncher/build/outputs/apk/debug/*.apk
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm64, arm]
